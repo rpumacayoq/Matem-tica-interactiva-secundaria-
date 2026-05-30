@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoIntelecto | Matemáticas Interactivas - 1° de Secundaria</title>
+    <meta name="description" content="Aprende y domina matemáticas de primero de secundaria con simuladores interactivos de álgebra, recta numérica, fracciones y áreas. Nivel intermedio.">
+    
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Courier+Prime&display=swap" rel="stylesheet">
+    
+    <!-- CSS Estilos Core -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Canvas invisible para confeti de celebraciones -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Definiciones de Gradientes SVG Globales -->
+    <svg style="display: none;">
+        <defs>
+            <!-- Gradiente para cajas X (Balanza) -->
+            <linearGradient id="grad-x-box" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#48bb78" />
+                <stop offset="100%" stop-color="#22543d" />
+            </linearGradient>
+            
+            <!-- Gradiente radial para esferas unidades (Balanza) -->
+            <radialGradient id="grad-unit-sphere" cx="30%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#f6e05e" />
+                <stop offset="50%" stop-color="#ecc94b" />
+                <stop offset="100%" stop-color="#b7791f" />
+            </radialGradient>
+        </defs>
+    </svg>
+
+    <!-- Contenedor Principal de la App (Layout Grid) -->
+    <div class="app-layout">
+        
+        <!-- SIDEBAR DE NAVEGACIÓN Y PERFIL -->
+        <aside class="sidebar glass-panel" aria-label="Navegación del estudiante">
+            <div class="brand">
+                <span class="brand-icon">📐</span>
+                <h1 class="brand-name">GeoIntelecto</h1>
+            </div>
+
+            <!-- Panel de Gamificación / Estado del Estudiante -->
+            <div class="user-profile-card">
+                <div class="user-avatar-row">
+                    <span class="user-avatar-badge">🚀</span>
+                    <div>
+                        <div class="user-level-label">Nivel <span id="hud-level-val">1</span></div>
+                        <div class="user-title" id="hud-levelname-val">Novato Matemático</div>
+                    </div>
+                </div>
+                
+                <div class="xp-progress-container">
+                    <div class="xp-text-row">
+                        <span>Puntos XP</span>
+                        <strong><span id="hud-xp-val">0</span> XP</strong>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div id="hud-xp-progress" class="progress-bar-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navegación de Pestañas -->
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="balance" id="nav-btn-balance">
+                    <span class="nav-icon">⚖️</span>
+                    <span class="nav-label">Balanza de Ecuaciones</span>
+                </button>
+                <button class="nav-btn" data-tab="integers" id="nav-btn-integers">
+                    <span class="nav-icon">↔️</span>
+                    <span class="nav-label">Recta de Enteros</span>
+                </button>
+                <button class="nav-btn" data-tab="fractions" id="nav-btn-fractions">
+                    <span class="nav-icon">🍕</span>
+                    <span class="nav-label">Laboratorio de Fracciones</span>
+                </button>
+                <button class="nav-btn" data-tab="geometry" id="nav-btn-geometry">
+                    <span class="nav-icon">📐</span>
+                    <span class="nav-label">Constructor de Áreas</span>
+                </button>
+            </nav>
+
+            <!-- Medallero / Logros -->
+            <div class="badges-panel">
+                <h3>Colección de Medallas</h3>
+                <div class="badges-grid">
+                    <div class="badge-item locked" id="badge-balance" title="Medalla de Álgebra: Balanza de Ecuaciones">
+                        <div class="badge-icon">⚖️</div>
+                        <div class="badge-tooltip">Álgebra</div>
+                    </div>
+                    <div class="badge-item locked" id="badge-integers" title="Medalla de Aritmética: Recta de Enteros">
+                        <div class="badge-icon">↔️</div>
+                        <div class="badge-tooltip">Enteros</div>
+                    </div>
+                    <div class="badge-item locked" id="badge-fractions" title="Medalla de Fracciones y Decimales">
+                        <div class="badge-icon">🍕</div>
+                        <div class="badge-tooltip">Fracciones</div>
+                    </div>
+                    <div class="badge-item locked" id="badge-geometry" title="Medalla de Geometría y Áreas">
+                        <div class="badge-icon">📐</div>
+                        <div class="badge-tooltip">Áreas</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="main-content">
+            
+            <!-- Barra superior con controles del sistema -->
+            <header class="app-header">
+                <div class="header-welcome">
+                    <h2>¡Hola, Estudiante! 👋</h2>
+                    <p>Elige una pestaña y completa desafíos matemáticos para ganar XP y desbloquear medallas.</p>
+                </div>
+                
+                <div class="header-actions">
+                    <button class="btn-sound-toggle" id="btn-mute" title="Activar/Silenciar sonido">🔊</button>
+                    <button class="btn-system btn-danger" id="btn-reset-all" title="Reiniciar todo el progreso">🗑️ Reiniciar</button>
+                </div>
+            </header>
+
+            <!-- ZONAS DE CADA VISTA -->
+            
+            <!-- Vista 1: Ecuaciones -->
+            <section id="view-balance" class="tab-view active" aria-labelledby="nav-btn-balance">
+                <div id="balance-module-container"></div>
+            </section>
+
+            <!-- Vista 2: Enteros -->
+            <section id="view-integers" class="tab-view" aria-labelledby="nav-btn-integers">
+                <div id="integers-module-container"></div>
+            </section>
+
+            <!-- Vista 3: Fracciones -->
+            <section id="view-fractions" class="tab-view" aria-labelledby="nav-btn-fractions">
+                <div id="fractions-module-container"></div>
+            </section>
+
+            <!-- Vista 4: Geometría -->
+            <section id="view-geometry" class="tab-view" aria-labelledby="nav-btn-geometry">
+                <div id="geometry-module-container"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- JS Módulos (Carga de entrada principal) -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
